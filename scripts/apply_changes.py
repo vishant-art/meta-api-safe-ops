@@ -49,7 +49,7 @@ def call(token, path, params=None, post=False):
 def read_live(token, oid, field):
     """Return (live value in major units, account id the object belongs to)."""
     if field == "roas_average_floor":
-        d = call(token, oid, {"fields": "bid_constraints,account_id"})
+        d = call(token, oid, {"fields": "bid_constraints,account_id,name"})
         raw = (d.get("bid_constraints") or {}).get("roas_average_floor")
         return (None if raw is None else int(raw) / 10000), d.get("account_id"), d
     d = call(token, oid, {"fields": f"{field},account_id,name"})

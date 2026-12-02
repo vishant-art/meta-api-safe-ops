@@ -63,7 +63,7 @@ Write a plan file that targets objects by ID:
 ]
 ```
 
-Then `python3 scripts/apply_changes.py --account act_<ACCOUNT_ID> --plan plan.json` (dry run, writes nothing).
+Then `python3 scripts/apply_changes.py --account act_<ACCOUNT_ID> --plan plan.json` (dry run: it reads live values, so it needs the token, but writes nothing to the account. If a live value differs from `expected`, it logs that skip in `changes-<date>.json`).
 
 ### 5. Apply with live check and read-back
 
@@ -91,7 +91,7 @@ For each change the script:
 
 ## New-creative and copy traps
 
-- **`standard_enhancements` is refused.** When you copy `degrees_of_freedom_spec` from an old creative, drop the old `standard_enhancements*` keys. The API rejects them on new creatives. List the individual features instead and set each to `OPT_OUT` (see the `meta-ad-hygiene` skill).
+- **`standard_enhancements` is refused.** When you copy `degrees_of_freedom_spec` from an old creative, drop the old `standard_enhancements*` keys. The API rejects them on new creatives. List the individual features instead and set each to `OPT_OUT` (see the [`meta-ad-hygiene`](https://github.com/vishant-art/meta-ad-hygiene) skill).
 - **Some feature keys are not accepted by every account.** If a create call fails on the full feature list, retry with the core list (text, image, video and CTA features) and then read back which features are on.
 - **Copied targeting fails with `subscriber_universe`.** Ad set targeting read from an existing ad set can include `subscriber_universe` (for example, WhatsApp subscriber audiences). Remove it before creating the new ad set, or the call fails with code 3 or 100.
 - **Explore placements come in pairs.** If you list `explore_home` in `instagram_positions`, also include `explore`. The API refuses `explore_home` on its own.
@@ -114,7 +114,7 @@ For each change the script:
 Example: a round on an account with 12 active ad sets.
 
 1. DNS check passes. `/me` shows the token belongs to your write app with `ads_management`.
-2. `pull_insights.py --days 8` runs 2 report jobs plus 5 structure calls. About 20 calls in total.
+2. `pull_insights.py --days 8` runs 2 report jobs plus 4 structure and log calls. About 20 calls in total, counting job polls and pages.
 3. The activity log shows a colleague raised one ad set from 1,000 to 1,200 this morning. You drop your planned raise on that set.
 4. The plan raises one set from 1,500 to 1,800 and pauses one ad. Dry run prints both with live values matching.
 5. `--go` applies both. Read-back shows `daily_budget` 180000 (1,800.00) and status PAUSED. `changes-<date>.json` has both entries.
